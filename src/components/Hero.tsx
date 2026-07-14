@@ -138,6 +138,7 @@ export default function Hero({ onExploreClick }: HeroProps) {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, delay: 0.2 }}
+          style={{ position: 'relative' }}
           className="hero-image-container"
         >
           <Image

@@ -1,16 +1,27 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ShoppingBag, Moon, Sun } from 'lucide-react';
+import { ShoppingBag, Moon, Sun, User } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { supabase } from '@/lib/supabase';
 
 interface NavbarProps {
   cartCount: number;
   onCartClick: () => void;
   onScrollToCatalog: () => void;
+  onAuthClick: () => void;
+  userEmail: string | null;
+  onLogout: () => void;
 }
 
-export default function Navbar({ cartCount, onCartClick, onScrollToCatalog }: NavbarProps) {
+export default function Navbar({
+  cartCount,
+  onCartClick,
+  onScrollToCatalog,
+  onAuthClick,
+  userEmail,
+  onLogout
+}: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
@@ -28,7 +39,6 @@ export default function Navbar({ cartCount, onCartClick, onScrollToCatalog }: Na
   }, []);
 
   useEffect(() => {
-    // Check local storage or system preference
     const savedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null;
     const initialTheme = savedTheme || 'light';
     setTheme(initialTheme);
@@ -83,7 +93,7 @@ export default function Navbar({ cartCount, onCartClick, onScrollToCatalog }: Na
         .nav-actions {
           display: flex;
           align-items: center;
-          gap: 1.5rem;
+          gap: 1.25rem;
         }
         .icon-btn {
           background: transparent;
@@ -101,6 +111,28 @@ export default function Navbar({ cartCount, onCartClick, onScrollToCatalog }: Na
         .icon-btn:hover {
           background: var(--border);
         }
+        .auth-status-container {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          font-size: 0.9rem;
+        }
+        .auth-btn {
+          background: transparent;
+          border: 1px solid var(--border);
+          color: var(--text-primary);
+          padding: 0.4rem 0.8rem;
+          border-radius: var(--radius-sm);
+          font-family: var(--font-brand);
+          font-weight: 600;
+          cursor: pointer;
+          font-size: 0.85rem;
+          transition: var(--transition-fast);
+        }
+        .auth-btn:hover {
+          background-color: var(--text-primary);
+          color: var(--bg-primary);
+        }
         .badge {
           position: absolute;
           top: -2px;
@@ -115,6 +147,11 @@ export default function Navbar({ cartCount, onCartClick, onScrollToCatalog }: Na
           display: flex;
           align-items: center;
           justify-content: center;
+        }
+        @media (max-width: 768px) {
+          .nav-links {
+            display: none;
+          }
         }
       `}</style>
 
@@ -145,6 +182,22 @@ export default function Navbar({ cartCount, onCartClick, onScrollToCatalog }: Na
             </motion.span>
           )}
         </button>
+
+        <div className="auth-status-container">
+          {userEmail ? (
+            <>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                <User size={16} />
+                <span style={{ maxWidth: '100px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {userEmail.split('@')[0]}
+                </span>
+              </span>
+              <button className="auth-btn" onClick={onLogout}>Logout</button>
+            </>
+          ) : (
+            <button className="auth-btn" onClick={onAuthClick}>Sign In</button>
+          )}
+        </div>
       </div>
     </nav>
   );

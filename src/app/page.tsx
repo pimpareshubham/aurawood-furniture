@@ -1,20 +1,45 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import ProductCatalog from '@/components/ProductCatalog';
 import ProductDetailModal from '@/components/ProductDetailModal';
 import CartDrawer, { CartItem } from '@/components/CartDrawer';
 import CheckoutModal from '@/components/CheckoutModal';
+import AuthModal from '@/components/AuthModal';
 import Footer from '@/components/Footer';
 import { Product } from '@/components/ProductCard';
+import { supabase } from '@/lib/supabase';
 
 export default function Home() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  
+  // Auth state
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Check session on mount
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUserEmail(session?.user?.email || null);
+    });
+
+    // Listen to changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUserEmail(session?.user?.email || null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setUserEmail(null);
+  };
 
   const handleAddToCart = (product: Product, quantity = 1) => {
     setCart((prev) => {
@@ -59,6 +84,9 @@ export default function Home() {
         cartCount={cart.reduce((acc, item) => acc + item.quantity, 0)}
         onCartClick={() => setIsCartOpen(true)}
         onScrollToCatalog={scrollToCatalog}
+        onAuthClick={() => setIsAuthOpen(true)}
+        userEmail={userEmail}
+        onLogout={handleLogout}
       />
 
       <main style={{ flexGrow: 1 }}>
@@ -98,6 +126,13 @@ export default function Home() {
         onClose={() => setIsCheckoutOpen(false)}
         cartItems={cart}
         onSuccess={handleCheckoutSuccess}
+      />
+
+      {/* Authentication Modal */}
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        onAuthStateChange={() => {}}
       />
     </div>
   );
